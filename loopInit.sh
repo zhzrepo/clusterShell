@@ -12,8 +12,8 @@ read -p "Enter the node to use: " node
 read -p "Enter the number of cores to use: " cores
 read -p "Enter the number of turns to run: " num
 
-# Read directory names, C_RMin, and C_z from input file
-while IFS=' ' read -r dir C_RMin C_z; do
+# Read directory names, C_RMin, C_z and C_cz from input file
+while IFS=' ' read -r dir C_RMin C_z C_cz; do
   # Create directory and copy .mat files
   mkdir "$dir"
   cd "$dir"
@@ -32,11 +32,12 @@ while IFS=' ' read -r dir C_RMin C_z; do
   # Replace InputProgramName with the name of the project in CMakeLists.txt
   sed -i "s/InputProgramName/$dir/g" CMakeLists.txt
   
-  # Change C_RMin and C_z values in DetectorConstruction.cc
+  # Change C_RMin, C_z and C_cz values in DetectorConstruction.cc
   sed -i "70s/.*/  G4double C_RMin = $C_RMin*mm;/" "src/DetectorConstruction.cc"
   sed -i "72s/.*/  G4double C_z = $C_z*cm;/" "src/DetectorConstruction.cc"
-  
-  echo "C_RMin and C_z values updated in '$dir/src/DetectorConstruction.cc'."
+  sed -i "73s/.*/  G4double C_cz = $C_cz*cm;/" "src/DetectorConstruction.cc"
+
+  echo "C_RMin, C_z and C_cz values updated in '$dir/src/DetectorConstruction.cc'."
   
   # Navigate to Build subdirectory and run cmake and make commands
   cd Build
