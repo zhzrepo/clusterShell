@@ -48,18 +48,20 @@ do
 
 	if [ "$PFLAG" == "t" -a "$STAT" != "R" -a "$STAT" != "Q" ]
 	then
-		sleep $PAUSETIME
-		./MatProcess 0 $(( $cores-1 ))
-		sleep $PAUSETIME
+		# sleep $PAUSETIME
+		# ./MatProcess 0 $(( $cores-1 ))
+		# sleep $PAUSETIME
 
-		FILESIZE=$(du data.mat | awk '{print $1}')
-		while [ $FILESIZE -eq 0 ]
-		do
-			sleep $PAUSETIME
-			FILESIZE=$(du data.mat | awk '{print $1}')
-		done
+		# FILESIZE=$(du data.mat | awk '{print $1}')
+		# while [ $FILESIZE -eq 0 ]
+		# do
+		# 	sleep $PAUSETIME
+		# 	FILESIZE=$(du data.mat | awk '{print $1}')
+		# done
 
-		tar -zcf "$i$(date +%m%d%y%H%M).tar.gz" data.mat
+		sleep $PAUSETIME
+		# tar -zcf "$i$(date +%m%d%y%H%M).tar.gz" data.mat
+		tar -zcf "$i$(date +%m%d%y%H%M).tar.gz" nrf*
 		sleep $PAUSETIME
 
 		rm -rf *.mat
