@@ -19,7 +19,7 @@ for build_dir in "$src_dir"/Collimator*/Build; do
   mat_files=$(find "$build_dir" -name 'nrf*.mat')
   # If nrf*.mat files are found, compress them into a tar.gz file and move it to the destination directory
   if [ -n "$mat_files" ]; then
-    tar_file="$dest_dir/$parent_name.tar.gz"
+    tar_file="$parent_name.tar.gz"
     tar -czvf "$tar_file" $mat_files
   fi
 done
