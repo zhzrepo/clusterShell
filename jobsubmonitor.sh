@@ -9,13 +9,24 @@
 i=1
 PFLAG="f"
 RUNTIME=900
-PAUSETIME=120
 PROGRAMNAME=$1
 JOBNAME=$2
 nodes=$3
 cores=$4
 num=$5
 
+function check_files() {
+    local num_files=$1
+    local size=0
+    local total_size=0
+
+    while [[ $(ls nrf*.mat 2>/dev/null | wc -l) -ne $num_files || $total_size -eq 0 ]]
+    do
+        size=$(du -b nrf*.mat 2>/dev/null | awk '{sum += $1} END {print sum}')
+        total_size=$((size / num_files))
+        sleep 1
+    done
+}
 
 function subfile()
 {
@@ -35,44 +46,29 @@ EOF
 
 function JOBSUB()
 {
-	subfile
-	qsub "sub.psb" 
-	PFLAG="t"
+    subfile
+    qsub "sub.psb"
+    PFLAG="t"
 }
-
 
 while [ $i -le $num ]
 do
-	JOBID=$(qstat | grep $JOBNAME$i | awk '{print $1}')
-	STAT=$(qstat | grep $JOBNAME$i | awk '{print $5}')
+    JOBID=$(qstat | grep $JOBNAME$i | awk '{print $1}')
+    STAT=$(qstat | grep $JOBNAME$i | awk '{print $5}')
 
-	if [ "$PFLAG" == "t" -a "$STAT" != "R" -a "$STAT" != "Q" ]
-	then
-		# sleep $PAUSETIME
-		# ./MatProcess 0 $(( $cores-1 ))
-		# sleep $PAUSETIME
+    if [ "$PFLAG" == "t" -a "$STAT" != "R" -a "$STAT" != "Q" ]
+    then
+        check_files $cores
+        sleep 1
+        tar -zcf "$i$(date +%m%d%y%H%M).tar.gz" nrf*
+        rm -rf nrf*.mat
+        PFLAG="f"
+        i=$(( $i+1 ))
+    fi
 
-		# FILESIZE=$(du data.mat | awk '{print $1}')
-		# while [ $FILESIZE -eq 0 ]
-		# do
-		# 	sleep $PAUSETIME
-		# 	FILESIZE=$(du data.mat | awk '{print $1}')
-		# done
-
-		sleep $PAUSETIME
-		# tar -zcf "$i$(date +%m%d%y%H%M).tar.gz" data.mat
-		tar -zcf "$i$(date +%m%d%y%H%M).tar.gz" nrf*
-		sleep $PAUSETIME
-
-		rm -rf *.mat
-
-		PFLAG="f"
-		i=$(( $i+1 ))
-	fi
-
-	if [ $i -le $num -a "$PFLAG" == "f" -a "$STAT" != "R" -a "$STAT" != "Q" ]
-	then
-		JOBSUB
-	fi
-	sleep $PAUSETIME
+    if [ $i -le $num -a "$PFLAG" == "f" -a "$STAT" != "R" -a "$STAT" != "Q" ]
+    then
+        JOBSUB
+    fi
+    sleep 1
 done
