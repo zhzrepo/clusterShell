@@ -17,13 +17,13 @@ num=$5
 
 function check_files() {
     local num_files=$1
-    local size=0
-    local total_size=0
+	local newSize=-1
+	local oldSize=-2
 
-    while [[ $(ls nrf*.mat 2>/dev/null | wc -l) -ne $num_files || $total_size -eq 0 ]]
+    while [[ $(ls nrf*.mat 2>/dev/null | wc -l) -ne $num_files || $newSize -ne $oldSize ]]
     do
-        size=$(du -b nrf*.mat 2>/dev/null | awk '{sum += $1} END {print sum}')
-        total_size=$((size / num_files))
+		oldSize=$newSize
+        newSize=$(du -b nrf*.mat 2>/dev/null | awk '{sum += $1} END {print sum}')
         sleep 1
     done
 }
