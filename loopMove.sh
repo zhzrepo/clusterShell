@@ -15,10 +15,11 @@ for build_dir in "$src_dir"/Collimator*/Build; do
   if [ "$parent_name" = "Collimator-Bare" ]; then
     continue
   fi
-  # Find the tar.gz file in the Build folder
-  tar_file=$(find "$build_dir" -maxdepth 1 -name '*.tar.gz')
-  # If a tar.gz file is found, move it to the destination directory and rename it
-  if [ -f "$tar_file" ]; then
-    mv "$tar_file" "$dest_dir/$parent_name.tar.gz"
+  # Find all nrf*.mat files in the Build folder
+  mat_files=$(find "$build_dir" -name 'nrf*.mat')
+  # If nrf*.mat files are found, compress them into a tar.gz file and move it to the destination directory
+  if [ -n "$mat_files" ]; then
+    tar_file="$parent_name.tar.gz"
+    tar -czvf "$tar_file" $mat_files
   fi
 done
