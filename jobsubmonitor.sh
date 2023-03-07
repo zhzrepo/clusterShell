@@ -4,11 +4,9 @@
 #       i：循环计数变量
 #   PFLAG：进行数据处理的标记
 #     num：循环上限
-# RUNTIME：作业运行时间，单位s
 # coreNum：运行需要的核数
 i=1
 PFLAG="f"
-RUNTIME=900
 PROGRAMNAME=$1
 JOBNAME=$2
 nodes=$3
