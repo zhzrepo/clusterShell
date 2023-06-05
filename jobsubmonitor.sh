@@ -58,6 +58,7 @@ do
     then
         check_files $cores
         sleep 1
+        ./MatProcess 0 $(( $cores-1 ))
         tar -zcf "$i$(date +%m%d%y%H%M).tar.gz" nrf*
         rm -rf nrf*.mat
         PFLAG="f"
