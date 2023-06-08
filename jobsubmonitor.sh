@@ -59,7 +59,7 @@ do
         check_files $cores
         sleep 1
         ./MatProcess 0 $(( $cores-1 ))
-        move "data.mat" "data$i.mat"
+        mv "data.mat" "data$i.mat"
         # tar -zcf "$i$(date +%m%d%y%H%M).tar.gz" nrf*
         rm -rf nrf*.mat data.mat
         PFLAG="f"
