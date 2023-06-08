@@ -1,19 +1,17 @@
 #!/bin/bash
 
-# Ask user to input the name of the bare directory and git branch
-read -p "Enter the name of the bare directory: " bareName
-read -p "Enter the name of the git branch: " branchName
-
-# Ask user for the name of the input file
+# Ask the user for the name of the input file
 read -p "Enter the name of the input file: " inputFile
 
-# Ask user to input the values for node, cores, and num
-read -p "Enter the node to use: " node
-read -p "Enter the number of cores to use: " cores
-read -p "Enter the number of turns to run: " num
+# Set the input field separator to a space
+IFS=' '
 
-# Read directory names, C_RMin, C_z and C_cz from input file
-while IFS=' ' read -r dir C_RMin C_z C_cz; do
+# Read the values for bareName, branchName, node, cores and num from the input file
+read -r bareName branchName < "$inputFile"
+read -r node cores num < "$inputFile"
+
+# Read directory names, C_RMin, C_z, and C_cz from the remaining lines of the input file
+while read -r dir C_RMin C_z C_cz; do
   # Create directory and copy .mat files
   mkdir "$dir"
   cd "$dir"
@@ -26,9 +24,6 @@ while IFS=' ' read -r dir C_RMin C_z C_cz; do
   git remote add origin ../$bareName
   git pull origin $branchName
   
-  # Create Build directory
-  mkdir Build
-  
   # Replace InputProgramName with the name of the project in CMakeLists.txt
   sed -i "s/InputProgramName/$dir/g" CMakeLists.txt
   
@@ -39,7 +34,8 @@ while IFS=' ' read -r dir C_RMin C_z C_cz; do
 
   echo "C_RMin, C_z and C_cz values updated in '$dir/src/DetectorConstruction.cc'."
   
-  # Navigate to Build subdirectory and run cmake and make commands
+  # Create and navigate to Build subdirectory and run cmake and make commands
+  mkdir Build
   cd Build
   cmake -DCMAKE_C_COMPILER=mpicc -DCMAKE_CXX_COMPILER=mpicxx ..
   make -j$cores
@@ -50,5 +46,5 @@ while IFS=' ' read -r dir C_RMin C_z C_cz; do
   
   # Navigate back up to the parent directory
   cd "../../"
-done < "$inputFile"
+done < <(tail -n +3 "$inputFile")
 
