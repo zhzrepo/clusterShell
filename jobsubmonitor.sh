@@ -73,4 +73,8 @@ do
     sleep 1
 done
 
+<<<<<<< HEAD
 tar -zcf "$i$(date +%m%d%y%H%M).tar.gz" data*
+=======
+tar -zcf "$i$(date +%m%d%y%H%M).tar.gz" data*
+>>>>>>> origin/main
