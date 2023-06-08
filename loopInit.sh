@@ -48,7 +48,7 @@ while read -r dir m_RMax; do
   echo "Make command run in '$dir/Build'."
 
   # Run jobsubmonitor.sh command
-  nohup jobsubmonitor.sh "$dir" "$dir" "$node" "$cores" "$num" &> job.log &
+  nohup jobsubmonitor.sh $dir $dir $node $cores $num &> job.log &
 
   # Navigate back up to the parent directory
   cd "../../"
