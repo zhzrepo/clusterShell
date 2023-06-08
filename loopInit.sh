@@ -5,7 +5,7 @@ update_values() {
   local dir=$1
   local C_RMax=$2
 
-  sed -i "72s/.*/  G4double C_RMin = $C_RMax*mm;/" "src/DetectorConstruction.cc"
+  sed -i "72s/.*/  G4double C_RMin = $C_RMax*cm;/" "src/DetectorConstruction.cc"
 
   echo "C_RMin, C_z, and C_cz values updated in 'src/DetectorConstruction.cc'."
 }
