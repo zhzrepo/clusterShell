@@ -7,7 +7,7 @@ update_values() {
 
   sed -i "72s/.*/  G4double m_RMax = $m_RMax*cm;/" "src/DetectorConstruction.cc"
 
-  echo "C_RMin, C_z, and C_cz values updated in 'src/DetectorConstruction.cc'."
+  echo "m_RMax value updated in 'src/DetectorConstruction.cc'."
 }
 
 # Ask the user for the name of the input file
