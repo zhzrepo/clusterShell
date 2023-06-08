@@ -18,8 +18,8 @@ while IFS=' ' read -r dir m_RMax; do
   mkdir "$dir"
   cd "$dir"
   echo "Directory '$dir' created."
-  cp ../GammaDataFromCain/*.mat .
-  echo "Copied .mat files into '$dir'."
+  # cp ../GammaDataFromCain/*.mat .
+  # echo "Copied .mat files into '$dir'."
   
   # Initialize git repository and pull branch from bare directory
   git init
