@@ -33,9 +33,9 @@ while IFS=' ' read -r dir m_RMax; do
   sed -i "s/InputProgramName/$dir/g" CMakeLists.txt
   
   # Change C_RMin, C_z and C_cz values in DetectorConstruction.cc
-  sed -i "72s/.*/  G4double m_RMax = $m_RMax*mm;/" "src/DetectorConstruction.cc"
+  sed -i "111s/.*/  G4double mh_R = $m_RMax*mm;/" "src/DetectorConstruction.cc"
 
-  echo "m_RMax value updated in '$dir/src/DetectorConstruction.cc'."
+  echo "mh_R value updated in '$dir/src/DetectorConstruction.cc'."
   
   # Navigate to Build subdirectory and run cmake and make commands
   cd Build
