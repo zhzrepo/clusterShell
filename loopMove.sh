@@ -6,13 +6,13 @@ src_dir="/public/home/zhz/g4work/VIGAS"
 # Define the destination directory where the tar.gz files will be moved to
 dest_dir="$HOME/scpfile"
 
-# Loop through all the Build folders whose parent folder name starts with "moderatorCollector"
-for build_dir in "$src_dir"/moderatorCollector*/Build; do
+# Loop through all the Build folders whose parent folder name starts with "neutronModeratorCollectorR15mm"
+for build_dir in "$src_dir"/neutronModeratorCollectorR15mm*/Build; do
   # Get the name of the parent folder of the Build folder
   parent_dir=$(dirname "$build_dir")
   parent_name=$(basename "$parent_dir")
-  # Exclude the "moderatorCollector-bare" folder
-  if [ "$parent_name" = "moderatorCollector-bare" ]; then
+  # Exclude the "neutronModeratorCollectorR15mm-bare" folder
+  if [ "$parent_name" = "neutronModeratorCollectorR15mm-bare" ]; then
     continue
   fi
   # Find the tar.gz file in the Build folder
