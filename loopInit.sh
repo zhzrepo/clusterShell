@@ -33,7 +33,7 @@ while IFS=' ' read -r dir m_RMax; do
   sed -i "s/InputProgramName/$dir/g" CMakeLists.txt
   
   # Change C_RMin, C_z and C_cz values in DetectorConstruction.cc
-  sed -i "100s/.*/  G4double m_RMin = $m_RMax*mm;/" "src/DetectorConstruction.cc"
+  sed -i "102s/.*/  G4double m_z = $m_RMax*cm;/" "src/DetectorConstruction.cc"
 
   echo "mh_R value updated in '$dir/src/DetectorConstruction.cc'."
   
