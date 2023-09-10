@@ -7,7 +7,7 @@ src_dir="/public/home/zhz/g4work/VIGAS/Polarization_Measurement"
 dest_dir="$HOME/scpfile"
 
 # Loop through all the Build folders whose parent folder name starts with "neutronModeratorCollectorR15mm"
-for build_dir in "$src_dir"/neutronModeratorCollectorRMin12d5mmRMax20cmD90cmH*/Build; do
+for build_dir in "$src_dir"/neutronModeratorCollectorRMin12d5mmRMax15cmD70cmH*/Build; do
   # Get the name of the parent folder of the Build folder
   parent_dir=$(dirname "$build_dir")
   parent_name=$(basename "$parent_dir")
