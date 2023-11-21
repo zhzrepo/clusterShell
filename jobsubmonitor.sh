@@ -6,6 +6,7 @@
 #     num：循环上限
 # coreNum：运行需要的核数
 i=1
+JOB_ID=""
 PFLAG="f"
 PROGRAMNAME=$1
 JOBNAME=$2
@@ -18,63 +19,53 @@ function check_files() {
 	local newSize=-1
 	local oldSize=-2
 
-    while [[ $(ls nrf*.mat 2>/dev/null | wc -l) -ne $num_files || $newSize -ne $oldSize ]]
+    while [[ $(ls nrf*.bin 2>/dev/null | wc -l) -ne $num_files || $newSize -ne $oldSize ]]
     do
 		oldSize=$newSize
-        newSize=$(du -b nrf*.mat 2>/dev/null | awk '{sum += $1} END {print sum}')
+        newSize=$(du -b nrf*.bin 2>/dev/null | awk '{sum += $1} END {print sum}')
         sleep 1
     done
 }
 
 function subfile()
 {
-cat <<EOF >sub.psb
-# #PBS -N $JOBNAME$i
-# #PBS -l nodes=$nodes:ppn=$cores
-# #PBS -q normal
-# #PBS -j eo
-# NNODES=\`sort -u \${PBS_NODEFILE} | cat | wc -l\`
-# NCPUS=\`cat \${PBS_NODEFILE} | wc -l\`
-# echo "Node number:" \$NNODES
-# echo "CPU number:" \$NCPUS
-# cd \$PBS_O_WORKDIR
-# mpiexec -np \${NCPUS} -hostfile \$PBS_NODEFILE ./$PROGRAMNAME
+cat <<EOF >sub.batch
 #!/bin/bash
-#SBATCH -J test
-#SBATCH -p high
-#SBATCH -N 1
-#SBATCH -n 1
-#SBATCH --ntasks-per-node=1
-mpirun -np $SLURM_NTASKS $PROGRAMNAME
+#SBATCH -J $JOBNAME$i
+#SBATCH -p ssmb
+#SBATCH -N $nodes
+#SBATCH --ntasks-per-node=$cores
 
+mpirun -np \${SLURM_NTASKS} $PROGRAMNAME
 EOF
 }
 
 function JOBSUB()
 {
     subfile
-    qsub "sub.psb"
+    JOB_ID=$(sbatch --parsable "sub.batch")
     PFLAG="t"
 }
 
 while [ $i -le $num ]
 do
-    JOBID=$(qstat | grep $JOBNAME$i | awk '{print $1}')
-    STAT=$(qstat | grep $JOBNAME$i | awk '{print $5}')
+    # JOBID=$(squeue | grep $JOBNAME$i | awk '{print $1}')
+    # STAT=$(squeue | grep $JOBNAME$i | awk '{print $5}')
+    STAT=$(squeue -j $JOB_ID -o "%.2t" | tail -n 1)
 
-    if [ "$PFLAG" == "t" -a "$STAT" != "R" -a "$STAT" != "Q" ]
+    if [ "$PFLAG" == "t" -a "$STAT" != "R" -a "$STAT" != "PD" ]
     then
         check_files $cores
         sleep 1
-        ./MatProcess 0 $(( $cores-1 ))
-        mv "data.mat" "data$i.mat"
+        ./binProcess 0 $(( $cores-1 ))
+        mv "data.bin" "data$i.bin"
         # tar -zcf "$i$(date +%m%d%y%H%M).tar.gz" nrf*
-        rm -rf nrf*.mat data.mat
+        rm -rf nrf*.bin data.bin
         PFLAG="f"
         i=$(( $i+1 ))
     fi
 
-    if [ $i -le $num -a "$PFLAG" == "f" -a "$STAT" != "R" -a "$STAT" != "Q" ]
+    if [ $i -le $num -a "$PFLAG" == "f" -a "$STAT" != "R" -a "$STAT" != "PD" ]
     then
         JOBSUB
     fi
