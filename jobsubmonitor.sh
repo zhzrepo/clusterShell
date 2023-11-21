@@ -29,16 +29,24 @@ function check_files() {
 function subfile()
 {
 cat <<EOF >sub.psb
-#PBS -N $JOBNAME$i
-#PBS -l nodes=$nodes:ppn=$cores
-#PBS -q normal
-#PBS -j eo
-NNODES=\`sort -u \${PBS_NODEFILE} | cat | wc -l\`
-NCPUS=\`cat \${PBS_NODEFILE} | wc -l\`
-echo "Node number:" \$NNODES
-echo "CPU number:" \$NCPUS
-cd \$PBS_O_WORKDIR
-mpiexec -np \${NCPUS} -hostfile \$PBS_NODEFILE ./$PROGRAMNAME
+# #PBS -N $JOBNAME$i
+# #PBS -l nodes=$nodes:ppn=$cores
+# #PBS -q normal
+# #PBS -j eo
+# NNODES=\`sort -u \${PBS_NODEFILE} | cat | wc -l\`
+# NCPUS=\`cat \${PBS_NODEFILE} | wc -l\`
+# echo "Node number:" \$NNODES
+# echo "CPU number:" \$NCPUS
+# cd \$PBS_O_WORKDIR
+# mpiexec -np \${NCPUS} -hostfile \$PBS_NODEFILE ./$PROGRAMNAME
+#!/bin/bash
+#SBATCH -J test
+#SBATCH -p high
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH --ntasks-per-node=1
+mpirun -np $SLURM_NTASKS $PROGRAMNAME
+
 EOF
 }
 
