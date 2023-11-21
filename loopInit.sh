@@ -40,7 +40,7 @@ while IFS=' ' read -r dir m_RMax; do
   # Navigate to Build subdirectory and run cmake and make commands
   cd Build
   cmake -DCMAKE_C_COMPILER=mpicc -DCMAKE_CXX_COMPILER=mpicxx ..
-  make -j$cores
+  make -j32
   echo "Make command run in '$dir/Build'."
   
   # Run jobsubmonitor.sh command
