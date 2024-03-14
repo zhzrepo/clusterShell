@@ -57,7 +57,7 @@ do
     then
         check_files $cores
         sleep 1
-        ./binProcess 0 $(( $cores-1 ))
+        ./processBinFile 0 $(( $cores-1 ))
         mv "data.bin" "data$i.bin"
         # tar -zcf "$i$(date +%m%d%y%H%M).tar.gz" nrf*
         rm -rf nrf*.bin data.bin
