@@ -22,9 +22,9 @@ cat <<EOF >sub.batch
 #!/bin/bash
 #SBATCH --job-name=cain_sim
 #SBATCH --partition=ssmb          # Select partition
-#SBATCH --ntasks=$array_size      # Run tasks
+#SBATCH --ntasks=1      # Run tasks
 #SBATCH --cpus-per-task=1         # Use 1 CPU core per task
-#SBATCH --array=0-$(( $array_size - 1 ))   # Job array, based on input array size (0 to $array_size-1)
+#SBATCH --array=$(( $array_size - 1 ))   # Job array, based on input array size (0 to $array_size-1)
 
 # Run your script, passing num_samples, M values, and the array task ID
 bash CAIN_Gauss.sh $num_samples $M \$SLURM_ARRAY_TASK_ID
