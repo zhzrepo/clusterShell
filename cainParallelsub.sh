@@ -28,7 +28,7 @@ cat <<EOF >sub.batch
 #SBATCH --nodes=$nodes
 #SBATCH --ntasks-per-node=$cores
 
-mpirun -np \${SLURM_NTASKS} $PROGRAMNAME $num_samples $M
+mpirun -np \${SLURM_NTASKS} ./$PROGRAMNAME $num_samples $M
 EOF
 }
 
