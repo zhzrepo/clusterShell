@@ -50,12 +50,8 @@ cat <<EOF >merge.batch
 # Merge all Total_X_ray_Gaussian_*.txt files into one
 cat Total_X_ray_Gaussian_*.txt > Total_X_ray_Gaussian.txt
 
-# Delete all except one cain_output and scatter file
-for file in cain_output* scatter*; do
-    if [[ $file != "cain_output0.log" && $file != "scatter0.i" ]]; then
-        rm "$file"
-    fi
-done
+mv cain_output0.log CAIN_output0.log
+mv scatter0.i SCATTER.i
 
 # Optionally, clean up individual task files
 rm Total_X_ray_Gaussian_*.txt X_ray* cain_output* scatter*
