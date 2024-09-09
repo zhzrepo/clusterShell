@@ -46,13 +46,13 @@ cat <<EOF >merge.batch
 #SBATCH --cpus-per-task=1
 #SBATCH --dependency=afterok:${JOB_ID}  # Ensure this runs after the job array completes
 
-# Merge all X_ray_Gaussian_${SLURM_ARRAY_TASK_ID}.txt files into one
-cat X_ray_Gaussian_*.txt > X_ray_Gaussian.txt
+# Merge all Total_X_ray_Gaussian_${SLURM_ARRAY_TASK_ID}.txt files into one
+cat Total_X_ray_Gaussian_*.txt > Total_X_ray_Gaussian.txt
 
 # Optionally, clean up individual task files
-rm X_ray_Gaussian_*.txt
+rm Total_X_ray_Gaussian_*.txt X_ray*
 
-echo "Merging completed. Results saved to X_ray_Gaussian.txt"
+echo "Merging completed. Results saved to Total_X_ray_Gaussian.txt"
 EOF
 
 # Submit the merge job that depends on the successful completion of the previous job array
