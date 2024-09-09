@@ -1,15 +1,18 @@
 #!/bin/bash
 
 # Check if sufficient input parameters are provided
-if [ "$#" -ne 3 ]; then
-    echo "Usage: $0 <array_size> <num_samples> <M>"
+if [ "$#" -ne 6 ]; then
+    echo "Usage: $0 <PROGRAMNAME> <JOBNAME> <nodes> <cores> <num_samples> <M>"
     exit 1
 fi
 
 # Retrieve array_size, num_samples, and M from input arguments
-array_size=$1     # Array size for job
-num_samples=$2    # Number of iterations for the for loop
-M=$3              # Number of macroparticles
+PROGRAMNAME=$1
+JOBNAME=$2
+nodes=$3     # nodes
+cores=$4     # cores per node
+num_samples=$5    # Number of iterations for the for loop
+M=$6              # Number of macroparticles
 
 # Display job details
 echo "Starting CAIN simulations with array size: $array_size"
@@ -20,14 +23,12 @@ echo "Number of macroparticles per task: $M"
 function subfile() {
 cat <<EOF >sub.batch
 #!/bin/bash
-#SBATCH --job-name=cain_sim
+#SBATCH --job-name=$JOBNAME
 #SBATCH --partition=ssmb          # Select partition
-#SBATCH --ntasks=1      # Run tasks
-#SBATCH --cpus-per-task=1         # Use 1 CPU core per task
-#SBATCH --array=0-$(( $array_size - 1 ))   # Job array, based on input array size (0 to $array_size-1)
+#SBATCH --nodes=$nodes
+#SBATCH --ntasks-per-node=$cores
 
-# Run your script, passing num_samples, M values, and the array task ID
-bash CAIN_Gauss.sh $num_samples $M \$SLURM_ARRAY_TASK_ID
+mpirun -np \${SLURM_NTASKS} $PROGRAMNAME
 EOF
 }
 
@@ -46,7 +47,7 @@ cat <<EOF >merge.batch
 #SBATCH --cpus-per-task=1
 #SBATCH --dependency=afterok:${JOB_ID}  # Ensure this runs after the job array completes
 
-# Merge all Total_X_ray_Gaussian_${SLURM_ARRAY_TASK_ID}.txt files into one
+# Merge all Total_X_ray_Gaussian_*.txt files into one
 cat Total_X_ray_Gaussian_*.txt > Total_X_ray_Gaussian.txt
 
 # Optionally, clean up individual task files
