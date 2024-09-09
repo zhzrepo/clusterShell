@@ -6,16 +6,16 @@ if [ "$#" -ne 6 ]; then
     exit 1
 fi
 
-# Retrieve array_size, num_samples, and M from input arguments
+# Retrieve program name, job name, nodes, cores, num_samples, and M from input arguments
 PROGRAMNAME=$1
 JOBNAME=$2
-nodes=$3     # nodes
-cores=$4     # cores per node
-num_samples=$5    # Number of iterations for the for loop
+nodes=$3     # Number of nodes
+cores=$4     # Number of cores per node
+num_samples=$5    # Number of iterations (samples) for each task
 M=$6              # Number of macroparticles
 
 # Display job details
-echo "Starting CAIN simulations with array size: $array_size"
+echo "Starting CAIN simulations with nodes: $nodes and cores per node: $cores"
 echo "Number of samples per task: $num_samples"
 echo "Number of macroparticles per task: $M"
 
@@ -28,7 +28,7 @@ cat <<EOF >sub.batch
 #SBATCH --nodes=$nodes
 #SBATCH --ntasks-per-node=$cores
 
-mpirun -np \${SLURM_NTASKS} $PROGRAMNAME
+mpirun -np \${SLURM_NTASKS} $PROGRAMNAME $num_samples $M
 EOF
 }
 
@@ -45,7 +45,7 @@ cat <<EOF >merge.batch
 #SBATCH --partition=ssmb
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
-#SBATCH --dependency=afterok:${JOB_ID}  # Ensure this runs after the job array completes
+#SBATCH --dependency=afterok:${JOB_ID}  # Ensure this runs after the job completes
 
 # Merge all Total_X_ray_Gaussian_*.txt files into one
 cat Total_X_ray_Gaussian_*.txt > Total_X_ray_Gaussian.txt
